@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Weather Trend Forecasting — PM Accelerator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1e2d45;
+    --accent: #38bdf8;
+    --accent2: #f97316;
+    --accent3: #34d399;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --heading-font: 'Syne', sans-serif;
+    --mono-font: 'DM Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono-font);
+    font-size: 14px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 72px 0 48px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 56px;
+    animation: fadeUp 0.7s ease both;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-family: var(--mono-font);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-family: var(--heading-font);
+    font-size: clamp(32px, 5vw, 58px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 18px;
+  }
+
+  .hero h1 span { color: var(--accent); }
+
+  .hero p {
+    max-width: 600px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 32px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .meta-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .meta-value {
+    font-family: var(--heading-font);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  /* ── SECTION ── */
+  section {
+    margin-bottom: 64px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  section:nth-child(2) { animation-delay: 0.1s; }
+  section:nth-child(3) { animation-delay: 0.2s; }
+  section:nth-child(4) { animation-delay: 0.3s; }
+  section:nth-child(5) { animation-delay: 0.4s; }
+  section:nth-child(6) { animation-delay: 0.5s; }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 10px;
+  }
+
+  .section-title {
+    font-family: var(--heading-font);
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    letter-spacing: -0.01em;
+  }
+
+  /* ── PM ACCELERATOR BANNER ── */
+  .pma-banner {
+    background: linear-gradient(135deg, #0f1e35 0%, #0a1628 100%);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pma-banner::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(56,189,248,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .pma-banner h2 {
+    font-family: var(--heading-font);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 14px;
+    letter-spacing: 0.02em;
+  }
+
+  .pma-banner p {
+    color: #94a3b8;
+    line-height: 1.8;
+    max-width: 700px;
+    font-size: 13.5px;
+  }
+
+  /* ── STAT CARDS ── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 24px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .stat-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+  }
+
+  .stat-card:hover::after { transform: scaleX(1); }
+
+  .stat-num {
+    font-family: var(--heading-font);
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-desc {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* ── IMAGE GRID ── */
+  .img-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .img-grid-1 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .chart-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .chart-box:hover { border-color: var(--accent); }
+
+  .chart-box img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .chart-label {
+    padding: 10px 14px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── MODEL TABLE ── */
+  .model-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .model-table th {
+    text-align: left;
+    font-family: var(--heading-font);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .model-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono-font);
+  }
+
+  .model-table tr:last-child td { border-bottom: none; }
+
+  .model-table tr {
+    background: var(--surface);
+    transition: background 0.15s;
+  }
+
+  .model-table tr:hover { background: var(--surface2); }
+
+  .model-table tr.best td { color: var(--accent3); }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(52,211,153,0.12);
+    color: var(--accent3);
+    border: 1px solid rgba(52,211,153,0.3);
+    margin-left: 8px;
+  }
+
+  /* ── PIPELINE STEPS ── */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .pipeline-step {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pipeline-step:last-child { border-bottom: none; }
+
+  .step-num {
+    font-family: var(--heading-font);
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--border);
+    min-width: 40px;
+    line-height: 1;
+    padding-top: 2px;
+  }
+
+  .step-body h4 {
+    font-family: var(--heading-font);
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+
+  .step-body p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  /* ── INSIGHT CARDS ── */
+  .insight-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .insight-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent2);
+    border-radius: 4px;
+    padding: 20px;
+  }
+
+  .insight-card h4 {
+    font-family: var(--heading-font);
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--accent2);
+  }
+
+  .insight-card p {
+    color: var(--muted);
+    font-size: 12.5px;
+    line-height: 1.7;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 80px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: 11px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 640px) {
+    .img-grid-2, .insight-grid { grid-template-columns: 1fr; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-tag">Technical Assessment · Data Science</div>
+    <h1>Weather Trend<br><span>Forecasting</span></h1>
+    <p>Analyzing 87,000+ daily global weather records to uncover climate patterns, build temperature forecasting models, and surface insights across countries and seasons.</p>
+    <div class="hero-meta">
+      <div class="meta-item">
+        <span class="meta-label">Records</span>
+        <span class="meta-value">87,295</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Features</span>
+        <span class="meta-value">41</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Days Covered</span>
+        <span class="meta-value">449</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Best MAE</span>
+        <span class="meta-value">0.93°C</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PM ACCELERATOR -->
+  <section>
+    <div class="section-label">About</div>
+    <div class="pma-banner">
+      <h2>PM Accelerator</h2>
+      <p>
+        PM Accelerator is a product management training program built to help aspiring and early-career PMs develop real, job-ready skills. Through hands-on projects, mentorship from industry professionals, and a strong peer network, PMA bridges the gap between theoretical learning and practical product work. Their mission is straightforward — accelerate careers by giving people the tools, experience, and community they need to break into and grow within product management.
+      </p>
+    </div>
+  </section>
+
+  <!-- DATASET OVERVIEW -->
+  <section>
+    <div class="section-label">01 · Dataset</div>
+    <div class="section-title">What we're working with</div>
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-num">87K</div>
+        <div class="stat-desc">Total Records</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">41</div>
+        <div class="stat-desc">Features</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">449</div>
+        <div class="stat-desc">Days of Data</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">Global</div>
+        <div class="stat-desc">Coverage</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- METHODOLOGY -->
+  <section>
+    <div class="section-label">02 · Methodology</div>
+    <div class="section-title">How I approached it</div>
+    <div class="pipeline">
+      <div class="pipeline-step">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <h4>Data Cleaning</h4>
+          <p>Replaced empty strings and whitespace with NaN, dropped fully empty rows and columns, filled remaining nulls with column medians for numeric features and mode for categoricals.</p>
+        </div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <h4>Outlier Treatment</h4>
+          <p>Used IQR method on temperature, precipitation, wind speed, humidity and pressure. Chose clipping over dropping to preserve sample size while removing distortion from extreme readings.</p>
+        </div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <h4>Exploratory Analysis</h4>
+          <p>Visualized temperature trends over time, monthly precipitation patterns, feature correlations, country-level comparisons and common weather conditions globally.</p>
+        </div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-num">04</div>
+        <div class="step-body">
+          <h4>Forecasting Models</h4>
+          <p>Built Linear Regression and Random Forest models on daily average temperature. Added lag features (1-day, 7-day, 14-day) and rolling averages to give the model memory of past temperatures.</p>
+        </div>
+      </div>
+      <div class="pipeline-step">
+        <div class="step-num">05</div>
+        <div class="step-body">
+          <h4>Insights</h4>
+          <p>Investigated temperature volatility by country and the relationship between air quality indicators and weather parameters like humidity and wind speed.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDA VISUALIZATIONS -->
+  <section>
+    <div class="section-label">03 · Exploratory Analysis</div>
+    <div class="section-title">Visualizations</div>
+
+    <div class="img-grid-1">
+      <div class="chart-box">
+        <img src="temp_trend.png" alt="Temperature Trend Over Time"/>
+        <div class="chart-label">Global Average Temperature Over Time</div>
+      </div>
+    </div>
+
+    <div class="img-grid-2">
+      <div class="chart-box">
+        <img src="precipitation.png" alt="Precipitation Analysis"/>
+        <div class="chart-label">Precipitation Distribution & Monthly Averages</div>
+      </div>
+      <div class="chart-box">
+        <img src="correlation_heatmap.png" alt="Correlation Heatmap"/>
+        <div class="chart-label">Feature Correlation Heatmap</div>
+      </div>
+    </div>
+
+    <div class="img-grid-2">
+      <div class="chart-box">
+        <img src="countries_temp.png" alt="Country Temperature Comparison"/>
+        <div class="chart-label">Hottest & Coldest Countries</div>
+      </div>
+      <div class="chart-box">
+        <img src="humidity_vs_temp.png" alt="Humidity vs Temperature"/>
+        <div class="chart-label">Humidity vs Temperature (colored by Precipitation)</div>
+      </div>
+    </div>
+
+    <div class="img-grid-1">
+      <div class="chart-box">
+        <img src="weather_conditions.png" alt="Weather Conditions"/>
+        <div class="chart-label">Top 15 Global Weather Conditions</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODEL RESULTS -->
+  <section>
+    <div class="section-label">04 · Forecasting</div>
+    <div class="section-title">Model Performance</div>
+
+    <table class="model-table" style="margin-bottom:20px;">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>MAE (°C)</th>
+          <th>RMSE (°C)</th>
+          <th>R²</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Linear Regression</td>
+          <td>8.158</td>
+          <td>8.284</td>
+          <td>-109.54</td>
+        </tr>
+        <tr>
+          <td>Random Forest (basic)</td>
+          <td>1.657</td>
+          <td>1.823</td>
+          <td>-4.35</td>
+        </tr>
+        <tr class="best">
+          <td>Random Forest + Lag Features <span class="badge">Best</span></td>
+          <td>0.931</td>
+          <td>1.000</td>
+          <td>-1.07</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="img-grid-2">
+      <div class="chart-box">
+        <img src="model_comparison.png" alt="Model Comparison"/>
+        <div class="chart-label">Model Performance Comparison</div>
+      </div>
+      <div class="chart-box">
+        <img src="feature_importance.png" alt="Feature Importance"/>
+        <div class="chart-label">Feature Importance — Random Forest</div>
+      </div>
+    </div>
+
+    <div class="img-grid-1">
+      <div class="chart-box">
+        <img src="actual_vs_predicted_v2.png" alt="Actual vs Predicted"/>
+        <div class="chart-label">Actual vs Predicted Temperature (Improved Model)</div>
+      </div>
+    </div>
+
+    <div class="img-grid-1">
+      <div class="chart-box">
+        <img src="forecast_30days.png" alt="30 Day Forecast"/>
+        <div class="chart-label">30-Day Temperature Forecast</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section>
+    <div class="section-label">05 · Insights</div>
+    <div class="section-title">What stood out</div>
+
+    <div class="img-grid-2" style="margin-bottom:24px;">
+      <div class="chart-box">
+        <img src="temperature_volatility.png" alt="Temperature Volatility"/>
+        <div class="chart-label">Temperature Volatility by Country</div>
+      </div>
+      <div class="chart-box">
+        <img src="airquality_vs_weather.png" alt="Air Quality vs Weather"/>
+        <div class="chart-label">Air Quality vs Weather Parameters</div>
+      </div>
+    </div>
+
+    <div class="insight-grid">
+      <div class="insight-card">
+        <h4>Weather Volatility</h4>
+        <p>Temperature predictability varies significantly by country. Some countries see extreme swings day to day while others maintain remarkably consistent temperatures year-round — geography and climate zone are the main drivers.</p>
+      </div>
+      <div class="insight-card">
+        <h4>Air Quality & Wind</h4>
+        <p>Wind speed shows a mild negative relationship with carbon monoxide levels — higher wind tends to disperse pollutants. Humidity has a notable correlation with fine particle (PM2.5) concentration.</p>
+      </div>
+      <div class="insight-card">
+        <h4>Lag Features Matter</h4>
+        <p>Adding yesterday's temperature, 7-day and 14-day lags reduced MAE from 1.66°C to 0.93°C. Past temperature is a stronger predictor than calendar features alone.</p>
+      </div>
+      <div class="insight-card">
+        <h4>On R² in Time Series</h4>
+        <p>R² came out negative across all models. This is a known limitation — when test set variance is low, beating a mean prediction on R² is genuinely hard. MAE and RMSE are the more meaningful metrics here.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span>Weather Trend Forecasting · PM Accelerator Technical Assessment</span>
+    <span>Python · Scikit-learn · Pandas · Matplotlib · Seaborn</span>
+  </div>
+
+</div>
+</body>
+</html>
